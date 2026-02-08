@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Anvi's Grand Bouquet 🍫</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Outfit:wght@300;600;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            background: radial-gradient(circle at center, #2d1b15 0%, #000 100%);
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Viewport Guard: Ensures nothing touches the very top */
+        .viewport-guard {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            height: 75vh;
+            /* Height kam kar di taaki top space bache */
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-top: 60px;
+        }
+
+        #counterBox {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: rgba(212, 175, 55, 0.1);
+            border: 2px solid #d4af37;
+            padding: 5px 12px;
+            border-radius: 12px;
+            color: #d4af37;
+            z-index: 2500;
+        }
+
+        #countNum {
+            font-size: 1.8rem;
+            font-weight: 900;
+            display: block;
+            text-align: center;
+        }
+
+        .vase {
+            position: relative;
+            width: 110px;
+            height: 120px;
+            background: linear-gradient(135deg, #d4af37, #fcf6ba, #aa771c);
+            border-radius: 10px 10px 40px 40px;
+            z-index: 1500;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vase-text {
+            font-size: 0.7rem;
+            font-weight: 900;
+            color: #3e2723;
+            letter-spacing: 1px;
+        }
+
+        .choc-wrapper {
+            position: absolute;
+            bottom: 60px;
+            /* Vase ke base ke paas se start */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            pointer-events: none;
+        }
+
+        .stick {
+            width: 4px;
+            background: #4e342e;
+            border-radius: 10px;
+        }
+
+        .choc-img {
+            width: 55px !important;
+            height: auto;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.5));
+            margin-bottom: -5px;
+            z-index: 2;
+            object-fit: contain;
+        }
+
+        .choki-label {
+            position: absolute;
+            top: -25px;
+            background: #ffeb3b;
+            color: #000;
+            font-size: 0.6rem;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 8px;
+            white-space: nowrap;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        #finalMessage {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.97);
+            z-index: 3000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            backdrop-filter: blur(15px);
+            padding: 20px;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #d4af37;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 10px 25px;
+            border-radius: 50px;
+            background: #d4af37;
+            font-weight: 900;
+            border: none;
+        }
+    </style>
+</head>
+
+<body onclick="addChoc()">
+
+    <audio id="bgMusic" loop>
+        <source src="Main Rang Sharbaton Ka-320kbps-[AudioTrimmer.com].mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="counterBox">
+        <span id="countNum">0</span>
+        <span style="font-size: 0.6rem;">FOR ANVI ❤️</span>
+    </div>
+
+    <div id="hint"
+        style="position: fixed; top: 50%; color: #fcf6ba; font-size: 1rem; z-index: 1100; letter-spacing: 2px; animation: pulse 1.5s infinite;">
+        TAP TO FILL BABE ❤️</div>
+
+    <div class="viewport-guard">
+        <div id="mainContainer"
+            style="width: 100%; height: 100%; position: relative; display: flex; justify-content: center; align-items: flex-end;">
+            <div class="vase">
+                <span class="vase-text">FOR ANVI ❤️</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="finalMessage">
+        <h1 style="color: #ffeb3b;">Choki Choki Special!</h1>
+        <p style="margin: 15px; opacity: 0.8;">Your absolute favorite. ❤️</p>
+        <h2 style="color: #d4af37;">HAPPY CHOCOLATE DAY ANVI</h2>
+        <button onclick="location.reload()">SHOW LOVE AGAIN</button>
+    </div>
+
+    <script>
+        let count = 0;
+        const normalItems = 40;
+        const myImages = [
+            'pie.png', 'kinderjoy.png', 'oreo.png', 'choki.png',
+            'pie.png', 'kinderjoy.png', 'oreo.png', 'choki.png',
+            'pie.png', 'kinderjoy.png', 'oreo.png', 'choki.png',
+            'pie.png', 'kinderjoy.png', 'oreo.png', 'choki.png',
+            'pie.png', 'kinderjoy.png', 'oreo.png', 'choki.png',
+            'pie.png', 'kinderjoy.png', 'oreo.png', 'choki.png',
+            'pie.png', 'kinderjoy.png', 'oreo.png', 'choki.png',
+            'pie.png', 'kinderjoy.png', 'oreo.png', 'choki.png',
+            'pie.png', 'kinderjoy.png', 'oreo.png', 'choki.png',
+            'pie.png', 'kinderjoy.png', 'oreo.png', 'choki.png'
+        ];
+
+        // Super-Safe Positions (Strictly within the Guard)
+        const positions = [];
+        for (let i = 0; i < 10; i++) positions.push({ x: -80 + (i * 18), y: 320 - (i % 2 * 20), rot: -20 + (i * 4) });
+        for (let i = 0; i < 10; i++) positions.push({ x: -70 + (i * 16), y: 250 - (i % 2 * 15), rot: -15 + (i * 3) });
+        for (let i = 0; i < 10; i++) positions.push({ x: -60 + (i * 14), y: 180 - (i % 2 * 15), rot: -10 + (i * 2) });
+        for (let i = 0; i < 10; i++) positions.push({ x: -50 + (i * 12), y: 110 - (i % 2 * 10), rot: -5 + (i * 1) });
+
+        function addChoc() {
+            if (count > normalItems) return;
+            count++;
+            document.getElementById('countNum').innerText = count > normalItems ? "★" : count;
+
+            if (count === 1) {
+                document.getElementById('hint').style.display = 'none';
+                document.getElementById('bgMusic').play().catch(e => { });
+            }
+
+            const container = document.getElementById('mainContainer');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'choc-wrapper';
+
+            let imgToUse, posX, posY, rot, sH, isSpecial = false;
+
+            if (count <= normalItems) {
+                imgToUse = myImages[count - 1];
+                const pos = positions[count - 1];
+                posX = pos.x; posY = pos.y; rot = pos.rot;
+                sH = 140 - (Math.floor((count - 1) / 10) * 20);
+            } else {
+                // THE FINAL CHOKI - Reduced Y to 340 for safety
+                imgToUse = 'choki.png';
+                posX = 0; posY = 340; rot = 0;
+                sH = 160;
+                isSpecial = true;
+                wrapper.innerHTML += '<div class="choki-label">YOUR FAV! ⭐</div>';
+            }
+
+            const imgSize = (imgToUse === 'pie.png') ? '50px' : '60px';
+
+            wrapper.innerHTML += `
+                <img src="${imgToUse}" class="choc-img" style="width: ${imgSize} !important; ${isSpecial ? 'width: 75px !important;' : ''}">
+                <div class="stick" style="height: ${sH}px; ${isSpecial ? 'width: 6px; background: #d4af37;' : ''}"></div>
+            `;
+
+            container.insertBefore(wrapper, container.firstChild);
+
+            setTimeout(() => {
+                wrapper.style.opacity = '1';
+                wrapper.style.zIndex = isSpecial ? 2000 : count;
+                wrapper.style.transform = `translate(${posX}px, -${posY}px) rotate(${rot}deg) scale(${isSpecial ? 1.1 : 0.95})`;
+
+                if (isSpecial) {
+                    setTimeout(() => { document.getElementById('finalMessage').style.display = 'flex'; }, 1500);
+                }
+            }, 50);
+        }
+    </script>
+</body>
+
+</html>
